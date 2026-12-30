@@ -1,0 +1,267 @@
+{
+  "_comment": "LegalMetro Checker Configurable Rule Set based on Legal Metrology (Packaged Commodities) Rules, 2011 (Dept. of Consumer Affairs, Govt. of India). All compliance logic, thresholds, and scoring parameters are driven exclusively by this file.",
+  "version": "2011.1",
+  "config": {
+    "low_confidence_threshold": 0.70,
+    "low_contrast_threshold": 35.0,
+    "default_pack_width_mm": 120.0,
+    "default_pack_width_note": "ESTIMATE: Real pack width was not provided; pixel-to-mm height conversion assumes a standard 120mm front panel width.",
+    "scoring": {
+      "base_score": 100,
+      "deductions": {
+        "critical": 25,
+        "major": 15,
+        "minor": 5
+      },
+      "min_score": 0
+    },
+    "font_size_thresholds": {
+      "_comment": "PLACEHOLDER VALUES: Verify exact minimum numeral/letter height in mm against Rule 7 & Fourth/Fifth Schedule of the official Legal Metrology (Packaged Commodities) Rules, 2011 text before production enforcement.",
+      "default_min_height_mm": 2.0,
+      "by_pack_size": [
+        {
+          "label": "Small Pack (<= 50g or <= 50ml)",
+          "max_qty_g_or_ml": 50,
+          "min_height_mm": 1.5
+        },
+        {
+          "label": "Medium Pack (51g/ml to 200g/ml)",
+          "max_qty_g_or_ml": 200,
+          "min_height_mm": 2.0
+        },
+        {
+          "label": "Large Pack (201g/ml to 1000g/ml)",
+          "max_qty_g_or_ml": 1000,
+          "min_height_mm": 3.0
+        },
+        {
+          "label": "Bulk Pack (> 1000g/ml or > 1kg/1l)",
+          "max_qty_g_or_ml": 999999,
+          "min_height_mm": 4.0
+        }
+      ],
+      "pcs_min_height_mm": 2.0
+    },
+    "valid_net_quantity_units": ["g", "kg", "ml", "l", "pcs", "nos", "u", "n"],
+    "standard_si_units": ["g", "kg", "ml", "l", "pcs"],
+    "non_standard_unit_aliases": ["gms", "gm", "kgs", "ltr", "ltrs", "ml.", "pieces", "pc", "units"],
+    "misleading_phrases": [
+      "approx",
+      "approximately",
+      "about",
+      "not less than",
+      "minimum",
+      "around",
+      "mrp + tax",
+      "taxes extra",
+      "plus gst",
+      "excluding taxes",
+      "free gift worth",
+      "when packed"
+    ],
+    "principal_display_panel_fields": ["net_quantity", "mrp"],
+    "imported_keywords": ["imported by", "importer", "made in", "product of", "country of origin"]
+  },
+  "rules": [
+    {
+      "id": "LM_PRES_001",
+      "name": "Missing Manufacturer / Packer / Importer Details",
+      "category": "presence",
+      "field": "manufacturer",
+      "check_type": "required",
+      "severity": "critical",
+      "legal_reference": "Rule 6(1)(a)",
+      "description": "Every pre-packaged commodity must bear the name and complete address of the manufacturer, packer, or importer.",
+      "remediation": "Print complete name and address prefixed with 'Mfd. by', 'Packed by', or 'Imported by'."
+    },
+    {
+      "id": "LM_PRES_002",
+      "name": "Missing Net Quantity Declaration",
+      "category": "presence",
+      "field": "net_quantity",
+      "check_type": "required",
+      "severity": "critical",
+      "legal_reference": "Rule 6(1)(c)",
+      "description": "Net quantity in standard units of weight, measure, or number must be declared clearly on the package.",
+      "remediation": "Declare net quantity using standard SI units (g, kg, ml, l) or number (pcs/N)."
+    },
+    {
+      "id": "LM_PRES_003",
+      "name": "Missing Maximum Retail Price (MRP)",
+      "category": "presence",
+      "field": "mrp",
+      "check_type": "required",
+      "severity": "critical",
+      "legal_reference": "Rule 6(1)(e)",
+      "description": "Retail sale price (MRP) must be declared on the package in Indian Rupees.",
+      "remediation": "Declare 'MRP Rs. / ₹ XX.XX (Inclusive of all taxes)' prominently on the label."
+    },
+    {
+      "id": "LM_PRES_004",
+      "name": "Missing Month and Year of Manufacture / Packing / Import",
+      "category": "presence",
+      "field": "mfg_date",
+      "check_type": "required",
+      "severity": "critical",
+      "legal_reference": "Rule 6(1)(d)",
+      "description": "The month and year in which the commodity is manufactured, pre-packed, or imported must be mentioned.",
+      "remediation": "Add 'Mfg. Date' or 'Pkd.' in MM/YYYY or MMM YYYY format."
+    },
+    {
+      "id": "LM_PRES_005",
+      "name": "Missing Consumer Care Details",
+      "category": "presence",
+      "field": "consumer_care",
+      "check_type": "required",
+      "severity": "major",
+      "legal_reference": "Rule 6(2)",
+      "description": "Name, address, telephone number, and email address of the person or office to be contacted for consumer complaints must be declared.",
+      "remediation": "Include Customer Care toll-free/phone number and email address on the label."
+    },
+    {
+      "id": "LM_PRES_006",
+      "name": "Missing Country of Origin for Imported Commodity",
+      "category": "presence",
+      "field": "country_of_origin",
+      "check_type": "conditional_required_imported",
+      "severity": "major",
+      "legal_reference": "Rule 6(10)",
+      "description": "Imported packages must explicitly declare the Country of Origin (e.g., 'Made in ...' or 'Product of ...').",
+      "remediation": "Declare 'Country of Origin: <Country>' clearly for imported goods."
+    },
+    {
+      "id": "LM_FMT_001",
+      "name": "Address Missing 6-Digit PIN Code",
+      "category": "format",
+      "field": "manufacturer",
+      "check_type": "pin_code_regex",
+      "pattern": "\\b[1-9][0-9]{5}\\b",
+      "severity": "major",
+      "legal_reference": "Rule 6(1)(a) & Rule 10",
+      "description": "The declared manufacturer/packer/importer address must be a complete postal address including a valid 6-digit Indian PIN code.",
+      "remediation": "Ensure the full postal address includes the 6-digit PIN code."
+    },
+    {
+      "id": "LM_FMT_002",
+      "name": "Invalid or Non-Standard Net Quantity Unit",
+      "category": "format",
+      "field": "net_quantity",
+      "check_type": "standard_unit",
+      "severity": "major",
+      "legal_reference": "Rule 6(1)(c) & Rule 12",
+      "description": "Net quantity must use standard metric/SI units (g, kg, ml, l) or count (pcs) without non-standard abbreviations like 'gms' or 'ltr'.",
+      "remediation": "Replace non-standard unit abbreviations with official symbols: g, kg, ml, l, or pcs."
+    },
+    {
+      "id": "LM_FMT_003",
+      "name": "Invalid Month/Year Date Format",
+      "category": "format",
+      "field": "mfg_date",
+      "check_type": "date_validity",
+      "severity": "major",
+      "legal_reference": "Rule 6(1)(d)",
+      "description": "Manufacture/packing date must specify a valid calendar month (01-12 or Jan-Dec) and 4-digit year, and cannot be unreasonably malformed.",
+      "remediation": "Format date clearly as MM/YYYY or MMM YYYY (e.g., 08/2026 or AUG 2026)."
+    },
+    {
+      "id": "LM_FMT_004",
+      "name": "Incomplete Consumer Care Contact (Missing Phone or Email)",
+      "category": "format",
+      "field": "consumer_care",
+      "check_type": "consumer_care_contact",
+      "severity": "minor",
+      "legal_reference": "Rule 6(2)",
+      "description": "Consumer care declaration should provide both a telephone number and an email address for effective grievance redressal.",
+      "remediation": "Ensure both a valid phone/toll-free number and an email address are legible."
+    },
+    {
+      "id": "LM_CONS_001",
+      "name": "MRP Missing 'Inclusive of all taxes' Suffix",
+      "category": "consistency",
+      "field": "mrp",
+      "check_type": "mrp_inclusive_taxes",
+      "pattern": "(?i)(incl\\.?|inclusive)\\s*(of)?\\s*all\\s*tax(es)?",
+      "severity": "critical",
+      "legal_reference": "Rule 2(m) & Rule 6(1)(e)",
+      "description": "MRP declaration must explicitly state 'Inclusive of all taxes' alongside the maximum retail price.",
+      "remediation": "Append '(Inclusive of all taxes)' immediately alongside the MRP declaration."
+    },
+    {
+      "id": "LM_CONS_002",
+      "name": "Conflicting Multiple MRP Declarations Found",
+      "category": "consistency",
+      "field": "mrp",
+      "check_type": "conflicting_mrp",
+      "severity": "critical",
+      "legal_reference": "Rule 6(1)(e) & Rule 18",
+      "description": "Multiple distinct MRP values were detected across the package panels; a package must not carry conflicting retail sale prices.",
+      "remediation": "Ensure only a single unambiguous MRP is printed across all panels."
+    },
+    {
+      "id": "LM_CONS_003",
+      "name": "Misleading or Qualifying Declaration Detected",
+      "category": "misleading",
+      "field": "all_text",
+      "check_type": "misleading_phrases",
+      "severity": "major",
+      "legal_reference": "Rule 11 & Rule 18(7)",
+      "description": "Qualifying phrases such as 'approx.', 'when packed', 'plus taxes', or 'not less than' near mandatory declarations are prohibited.",
+      "remediation": "Remove ambiguous or qualifying wording from net quantity and MRP declarations."
+    },
+    {
+      "id": "LM_PLACE_001",
+      "name": "Net Quantity Not on Principal Display Panel (Front)",
+      "category": "placement",
+      "field": "net_quantity",
+      "check_type": "pdp_placement",
+      "severity": "major",
+      "legal_reference": "Rule 7(1)",
+      "description": "Net quantity declaration must appear on the Principal Display Panel (front panel) of the package.",
+      "remediation": "Move or duplicate the net quantity declaration onto the front Principal Display Panel."
+    },
+    {
+      "id": "LM_PLACE_002",
+      "name": "MRP Not on Principal Display Panel (Front)",
+      "category": "placement",
+      "field": "mrp",
+      "check_type": "pdp_placement",
+      "severity": "minor",
+      "legal_reference": "Rule 7 & Rule 9",
+      "description": "Retail sale price (MRP) should be prominently placed on the Principal Display Panel or clearly visible front/primary label.",
+      "remediation": "Place MRP declaration clearly on the Principal Display Panel."
+    },
+    {
+      "id": "LM_READ_001",
+      "name": "Net Quantity Font Height Below Minimum Threshold",
+      "category": "readability",
+      "field": "net_quantity",
+      "check_type": "font_height",
+      "severity": "major",
+      "legal_reference": "Rule 7(2) & Fourth Schedule",
+      "description": "Estimated height of numerals/letters in net quantity declaration is below the minimum required height for the pack size.",
+      "remediation": "Increase font size of net quantity numerals/units to meet the minimum mm height requirement."
+    },
+    {
+      "id": "LM_READ_002",
+      "name": "Low OCR Confidence / Poor Label Legibility",
+      "category": "readability",
+      "field": "all_fields",
+      "check_type": "low_ocr_confidence",
+      "severity": "minor",
+      "legal_reference": "Rule 9(1)",
+      "description": "One or more mandatory declarations had low OCR confidence (< 0.70), indicating faded, smudged, or poorly legible printing.",
+      "remediation": "Verify label manually and ensure declarations are printed legibly in contrasting ink."
+    },
+    {
+      "id": "LM_READ_003",
+      "name": "Low Image Contrast on Package Label",
+      "category": "readability",
+      "field": "image_quality",
+      "check_type": "low_contrast",
+      "severity": "minor",
+      "legal_reference": "Rule 9(1)(b)",
+      "description": "Label foreground-background contrast is below the readability threshold, making declarations hard to read for consumers.",
+      "remediation": "Use high-contrast color combinations between declaration text and package background."
+    }
+  ]
+}
